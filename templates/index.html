@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Extraction de documents · ExtractorViewer{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<main class="page-width workspace">
+    <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+            <h1 id="page-title">Extraction de documents</h1>
+            <p>Convertissez vos PDF et images en documents HTML et Markdown.</p>
+        </div>
+        <img class="hero-art" src="{{ url_for('static', filename='document-scan.webp') }}" alt="" width="800" height="548">
+    </section>
+
+    <div class="workspace-grid">
+        <section class="panel" aria-labelledby="source-title">
+            <header class="panel-header">
+                <span class="icon-tile" aria-hidden="true"><span class="icon icon-file"></span></span>
+                <h2 id="source-title">Document source</h2>
+            </header>
+
+            <form id="extract-form" action="{{ url_for('extract') }}" method="post" enctype="multipart/form-data">
+                <div class="upload-body">
+                    <div class="dropzone" id="dropzone">
+                        <input class="visually-hidden" type="file" id="file" name="file"
+                               accept=".pdf,.jpg,.jpeg,.png" aria-label="Sélectionner un fichier"
+                               aria-describedby="file-guidance" disabled>
+
+                        <div class="upload-prompt" id="upload-prompt">
+                            <span class="icon-tile upload-icon" aria-hidden="true"><span class="icon icon-upload"></span></span>
+                            <p class="drop-title">Glissez-déposez votre fichier</p>
+                            <label class="button button-secondary browse-button" for="file">Parcourir les fichiers</label>
+                        </div>
+
+                        <div class="selected-file" id="selected-file" hidden>
+                            <span class="icon-tile upload-icon" aria-hidden="true"><span class="icon icon-file"></span></span>
+                            <p class="drop-title selected-name" id="selected-name"></p>
+                            <p class="selected-meta" id="selected-meta"></p>
+                            <div class="file-actions">
+                                <label class="button button-secondary browse-button" for="file">Changer de fichier</label>
+                                <button class="button button-quiet" id="remove-file" type="button">Retirer</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="notice" id="error" role="alert" hidden>
+                        <span class="icon icon-alert" aria-hidden="true"></span>
+                        <p id="error-message"></p>
+                    </div>
+                </div>
+
+                <div class="panel-footer">
+                    <p class="format-hint" id="file-guidance">PDF, JPG, JPEG, PNG <span aria-hidden="true">·</span> 50 Mo max.</p>
+                    <button class="button button-primary" id="submit-button" type="submit" disabled>
+                        <span id="submit-label">Lancer l’extraction</span>
+                        <span class="icon icon-arrow" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel results-panel" aria-labelledby="results-title">
+            <header class="panel-header">
+                <span class="icon-tile" aria-hidden="true"><span class="icon icon-stack"></span></span>
+                <h2 id="results-title">Résultats</h2>
+            </header>
+
+            <div class="results-body">
+                <p class="visually-hidden" id="announcement" role="status"></p>
+
+                <div class="result-state" id="empty-state">
+                    <span class="icon-tile state-icon" aria-hidden="true"><span class="icon icon-file"></span></span>
+                    <p class="state-title">Aucun résultat</p>
+                    <p class="state-description">Les résultats apparaîtront ici après l’extraction.</p>
+                </div>
+
+                <div class="result-state" id="loading" hidden>
+                    <span class="icon-tile state-icon state-icon-loading" aria-hidden="true"><span class="spinner"></span></span>
+                    <p class="state-title">Extraction en cours</p>
+                    <p class="state-description">Temps écoulé <strong class="elapsed" id="timer">0 s</strong></p>
+                </div>
+
+                <div class="result-state" id="results" hidden>
+                    <span class="icon-tile state-icon state-icon-success" aria-hidden="true"><span class="icon icon-check"></span></span>
+                    <p class="state-title">Extraction terminée</p>
+                    <p class="state-description result-filename" id="filename"></p>
+                    <p class="state-description">Temps de traitement <strong class="elapsed" id="duration"></strong></p>
+                </div>
+
+                <div class="output-links">
+                    <a class="output-link" id="html-link" target="_blank" rel="noopener noreferrer">
+                        <span class="icon-tile output-icon" aria-hidden="true"><span class="icon icon-code"></span></span>
+                        <span class="output-copy">
+                            <strong>Document HTML</strong>
+                            <small>Aperçu mis en page</small>
+                        </span>
+                        <span class="icon icon-external" aria-hidden="true"></span>
+                        <span class="visually-hidden"> (nouvel onglet)</span>
+                    </a>
+                    <a class="output-link" id="markdown-link" target="_blank" rel="noopener noreferrer">
+                        <span class="icon-tile output-icon" aria-hidden="true"><span class="icon icon-markdown"></span></span>
+                        <span class="output-copy">
+                            <strong>Markdown brut</strong>
+                            <small>Texte source de l’extraction</small>
+                        </span>
+                        <span class="icon icon-external" aria-hidden="true"></span>
+                        <span class="visually-hidden"> (nouvel onglet)</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+{% endblock %}
